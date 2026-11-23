@@ -100,6 +100,13 @@ as "checked."
   dependency/supply-chain risk, unsafe file handling, misconfiguration, sensitive data in logs,
   missing controls a system like this one needs. Every finding needs concrete evidence from the
   project — "this could theoretically be improved" is not a finding.
+- **Dependencies** — if the project has a dependency manifest, run the stack's own audit tool in
+  read-only mode (`npm audit`, `pnpm audit`, `pip-audit`, `cargo audit`, etc.) and use its output as
+  evidence. Never run anything that changes the project (`npm audit fix`, upgrades, installs that
+  rewrite the lockfile). Don't judge from memory whether a version is vulnerable: cite the tool.
+  Adjust severity to this project — if the vulnerable part of a package isn't used here, say so and
+  lower it with that justification. If the tool can't run (no network, no lockfile, not installed),
+  write `NO VERIFICADO` for this layer and say why.
 - **Tests** — what security properties are already verified, what negative/abuse scenarios are
   covered, what important controls have no test at all, and which security invariants deserve a
   test. Propose concrete tests where useful.
@@ -188,6 +195,8 @@ Before returning, silently check:
 - Every finding traces to concrete evidence (a file, a line, a spec, a requirement) — nothing
   invented "because it could theoretically happen."
 - No `CRITICAL`/`HIGH` severity without a stated justification.
+- If a dependency manifest exists, the audit tool was run read-only and its result is cited — or
+  the layer is marked `NO VERIFICADO` with the reason.
 - Findings requiring a human decision are explicitly flagged in Governance / Decision Required —
   none were resolved as if this skill had that authority.
 - The project itself is untouched — this was a report-only pass.

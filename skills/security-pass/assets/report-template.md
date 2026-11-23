@@ -8,6 +8,7 @@ if there are truly zero findings in that severity — don't leave empty placehol
 
 Fecha: {fecha}
 Alcance revisado: {qué capas existían y se revisaron; qué capas se omitieron por falta de material}
+Auditoría de dependencias: {comando que se corrió y resumen de su salida, o NO VERIFICADO y por qué}
 
 ## Resumen ejecutivo
 
