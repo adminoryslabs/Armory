@@ -1,3 +1,5 @@
+> Generado desde el vault. No editar aquí; para cambiarlo, usa OrysLabsSystem.
+
 # adminoryslabs-skills
 
 Repo público de contenido: `github.com/adminoryslabs/Armory`. No es un
