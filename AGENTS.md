@@ -14,7 +14,7 @@ Contiene dos tipos de entradas, cada una en su propia convención de carpeta:
   <name>` ([skills.sh](https://www.skills.sh/)). Pueden traer `assets/` o
   `references/` junto al `SKILL.md`.
 - **Prompts** (`prompts/<name>.md`) — texto corto pensado para pegarse tal
-  cual en un agente, sin instalación. Consumidos por `launcher-desktop` vía
+  cual en un agente, sin instalación. Consumidos por `registry-web` vía
   `registry-api`.
 
 No hay código fuente, package.json, ni tests — es contenido Markdown puro
@@ -44,9 +44,8 @@ formado, el fallo aparece río abajo, no acá.
 ## Decisiones de arquitectura propias
 
 - **Prompts sin instalación**: a diferencia de las skills (que requieren
-  `npx skills add`), los prompts están pensados para copiar/pegar directo —
-  de ahí que `launcher-desktop` los use para pegado inmediato con hotkey, sin
-  pasar por un flujo de instalación.
+  `npx skills add`), los prompts están pensados para copiar/pegar directo,
+  sin pasar por un flujo de instalación.
 - **`.atl/skill-registry.md`**: es un índice auto-generado (por
   `gentle-ai skill-registry refresh`) para que agentes delegadores elijan
   skills relevantes y pasen paths exactos a subagentes. Escanea múltiples
@@ -74,6 +73,6 @@ formado, el fallo aparece río abajo, no acá.
 
 Este repo es la única fuente de contenido: `registry-api` lo sincroniza
 (webhook `push` sobre `skills/` o `prompts/`) y lo expone por HTTP;
-`registry-web` y `launcher-desktop` lo consumen indirectamente a través de
-`registry-api`, nunca clonando este repo. Ver el `CLAUDE.md` padre para el
-contrato completo de frontmatter y el flujo de sync.
+`registry-web` lo consume indirectamente a través de `registry-api`, nunca
+clonando este repo. Ver el `CLAUDE.md` padre para el contrato completo de
+frontmatter y el flujo de sync.
