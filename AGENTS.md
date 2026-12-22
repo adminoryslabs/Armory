@@ -1,80 +1,58 @@
 > Generado desde el vault. No editar aquí; para cambiarlo, usa OrysLabsSystem.
 
-# adminoryslabs-skills
+# Armory — contenido del catálogo
 
-Repo público de contenido: `github.com/adminoryslabs/Armory`. No es un
-servicio — no tiene build, no corre en local, no expone HTTP. `registry-api`
-lo indexa vía la GitHub Trees API + `raw.githubusercontent.com` (ver contexto
-del ecosistema en el `CLAUDE.md` padre).
+Repo público `adminoryslabs/Armory`: las skills, los prompts y los MCP del catálogo Armory, en Markdown con frontmatter YAML. No es un servicio: no tiene build, ni dependencias, ni pruebas.
 
-## Qué hace y stack técnico
+Este repo es la única fuente del contenido. `registry-api` lo lee desde GitHub, lo guarda en su base y lo sirve por HTTP; `registry-web` lo muestra en `armory.oryslabs.com`. Ninguno de los dos clona este repo.
 
-Contiene dos tipos de entradas, cada una en su propia convención de carpeta:
+## Qué hay
 
-- **Skills** (`skills/<name>/SKILL.md`) — instrucciones completas para un
-  agente, instalables vía `npx skills add adminoryslabs/Armory --skill
-  <name>` ([skills.sh](https://www.skills.sh/)). Pueden traer `assets/` o
-  `references/` junto al `SKILL.md`.
-- **Prompts** (`prompts/<name>.md`) — texto corto pensado para pegarse tal
-  cual en un agente, sin instalación. Consumidos por `registry-web` vía
-  `registry-api`.
+- **`skills/<nombre>/SKILL.md`:** una skill completa para un agente. Puede traer `assets/` o `references/` al lado. Se instala con `npx skills add adminoryslabs/Armory --skill <nombre>`.
+- **`prompts/<nombre>.md`:** un texto corto para pegar tal cual en el agente, sin instalar nada.
+- **`mcps/<nombre>.md`:** una entrada del catálogo de servidores MCP. El cuerpo es un prompt que guía la instalación.
+- **`openspec/`:** las especificaciones de los cambios hechos al catálogo.
+- **`README.md`:** la lista de skills con su comando de instalación.
 
-No hay código fuente, package.json, ni tests — es contenido Markdown puro
-más frontmatter YAML.
+## Frontmatter
 
-## Cómo se trabaja en local
+Cada entrada empieza así:
 
-No hay "levantar el repo" — es edición de archivos Markdown. El único ciclo
-de trabajo real:
-
-```bash
-# Ver qué skills ya existen antes de crear una nueva (evitar duplicados)
-ls skills/
-
-# Instalar una skill puntual desde el propio repo para probarla end-to-end
-npx skills add adminoryslabs/Armory --skill <name>
-
-# Instalar todas (selector interactivo si no se pasa --skill)
-npx skills add adminoryslabs/Armory
+```yaml
+---
+name: nombre-de-la-entrada
+description: qué hace y cuándo usarla
+type: skill | prompt | mcp
+tags: [tag1, tag2]
+---
 ```
 
-No hay CI de validación de frontmatter en este repo (no hay `.github/`) — la
-única validación real ocurre en `registry-api` al sincronizar (parseo con
-`gray-matter`) o al correr `npx skills add`. Si el frontmatter está mal
-formado, el fallo aparece río abajo, no acá.
+- `name` y `description` son obligatorios. Si falta alguno, `registry-api` salta el archivo y solo deja un aviso en su log: la entrada no aparece en el catálogo.
+- `type` y `tags` son opcionales. Sin `type`, la entrada es una skill; sin `tags`, queda sin tags.
+- Las entradas `mcp` pueden llevar además `repo_url` y `docs_url`; el sitio los muestra como enlaces.
+- El `name` es la clave del catálogo: dos entradas con el mismo `name` se pisan.
 
-## Decisiones de arquitectura propias
+## Cómo se trabaja
 
-- **Prompts sin instalación**: a diferencia de las skills (que requieren
-  `npx skills add`), los prompts están pensados para copiar/pegar directo,
-  sin pasar por un flujo de instalación.
-- **`.atl/skill-registry.md`**: es un índice auto-generado (por
-  `gentle-ai skill-registry refresh`) para que agentes delegadores elijan
-  skills relevantes y pasen paths exactos a subagentes. Escanea múltiples
-  fuentes locales del usuario (no solo este repo) — no confundirlo con el
-  catálogo público que expone `registry-api`. No editar a mano.
+No hay nada que levantar: se editan archivos Markdown.
 
-## Gotchas descubiertos
+1. Antes de crear una skill, revisa `skills/` para no duplicar otra.
+2. Para probarla de punta a punta, instálala desde GitHub: `npx skills add adminoryslabs/Armory --skill <nombre>`. Esto lee lo que ya está en `main`, no tu copia local.
+3. Al agregar una skill, súmala a mano a la lista del `README.md`: no se actualiza sola.
 
-- **El contrato de frontmatter del CLAUDE.md padre no se cumple
-  uniformemente todavía**: el padre documenta `type: skill | prompt` como
-  campo obligatorio, pero de las 6 skills actuales solo
-  `descomponer-multirepo` declara `type: skill` explícitamente. Las demás
-  (`generar-prd`, `generar-tech-design`, `revision-adversarial`,
-  `generar-backlog`, `generar-prd-conversacional`) no tienen `type` en su
-  frontmatter. Si `registry-api` depende de ese campo para clasificar,
-  revisar cómo lo infiere quiere decir que probablemente hace fallback por
-  la carpeta contenedora (`skills/` vs `prompts/`) y no solo por el campo —
-  confirmar ahí antes de asumir que falta backfill acá.
-- **`README.md` desactualizado respecto a `skills/`**: lista 5 skills pero
-  hay 6 carpetas (falta `generar-prd-conversacional`, agregada en
-  `bd7dc23`). Actualizar el README al agregar una skill nueva no es
-  automático — hay que tocarlo a mano.
+No hay validación del frontmatter en este repo (no tiene `.github/`). Un frontmatter mal formado recién falla en `registry-api` al sincronizar, o en `npx skills add`.
 
-## Relación con el ecosistema
+## Cómo llega al catálogo
 
-Este repo es la única fuente de contenido: `registry-api` lo sincroniza
-(webhook `push` sobre `skills/` o `prompts/`) y lo expone por HTTP;
-`registry-web` lo consume indirectamente a través de `registry-api`, nunca
-clonando este repo. Ver el `CLAUDE.md` padre para el contrato completo de
-frontmatter y el flujo de sync.
+- Un push a `main` que toque `skills/`, `prompts/` o `mcps/` avisa a `registry-api` por webhook, y el catálogo se actualiza en segundos.
+- Un cambio fuera de esas carpetas (por ejemplo, solo el `README.md`) no dispara nada.
+
+## Trampas conocidas
+
+- **Borrar o renombrar una entrada no la saca del catálogo.** El sync solo agrega y actualiza. La entrada vieja sigue apareciendo en el sitio hasta que alguien la quite de la base de `registry-api`.
+- **El repo es público.** Todo lo que se commitea aquí se ve: nada de datos de clientes, rutas de una computadora ni credenciales.
+
+## Relación con los otros repos
+
+- `armory-registry-api`: lee este repo y expone el catálogo por HTTP.
+- `armory-registry-web`: el sitio del catálogo; consume solo `registry-api`.
